@@ -18,6 +18,7 @@ class ImagePostController extends Controller
     {
         $uploadToken = $request->session()->get('image_upload_token');
 
+        // Accept uploads only when the supplied token matches the current session.
         abort_unless(
             is_string($uploadToken)
                 && hash_equals($uploadToken, (string) $request->bearerToken()),
@@ -39,6 +40,7 @@ class ImagePostController extends Controller
 
         $existingPost = $matchingUpload->first();
 
+        // If this user retries a completed upload, return their existing post.
         if ($existingPost !== null) {
             return $this->uploadResponse($existingPost, 200);
         }
@@ -57,8 +59,10 @@ class ImagePostController extends Controller
         try {
             $post->save();
         } catch (Throwable $exception) {
+            // Remove the newly uploaded file when saving its post fails.
             Storage::disk('public')->delete($path);
 
+            // If another request saved the same upload first, return that post.
             if ($exception instanceof UniqueConstraintViolationException) {
                 $existingPost = $matchingUpload->first();
 
@@ -77,6 +81,7 @@ class ImagePostController extends Controller
     {
         $this->ensureOwner($request, $imagePost);
 
+        // Keep edit errors in a separate group for the edit form.
         $validated = $request->validateWithBag('imagePostEdit', $this->postRules());
 
         $imagePost->title = $validated['title'];
@@ -95,6 +100,8 @@ class ImagePostController extends Controller
         $this->ensureOwner($request, $imagePost);
 
         $path = $imagePost->image_path;
+
+        // Delete the database record first so a database error leaves the file available.
         $imagePost->delete();
 
         $message = 'Image deleted.';
@@ -110,6 +117,7 @@ class ImagePostController extends Controller
             $message = 'Post deleted, but its image file could not be removed.';
         }
 
+        // JavaScript receives JSON to update the page without reloading.
         if ($request->expectsJson()) {
             return response()->json(['message' => $message]);
         }
@@ -132,11 +140,13 @@ class ImagePostController extends Controller
 
     private function ensureOwner(Request $request, ImagePost $imagePost): void
     {
+        // Only the post owner can edit or delete it through these actions.
         abort_unless((int) $imagePost->user_id === (int) $request->user()->id, 403);
     }
 
     private function postRules(): array
     {
+        // Share the same rules for post details when publishing and editing.
         return [
             'title' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:1000'],

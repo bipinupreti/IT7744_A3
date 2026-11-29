@@ -5,6 +5,7 @@
 
 @section('content')
     <main>
+        {{-- Use the part before @ if the saved name looks like an email. --}}
         @php
             $profileUser = auth()->user();
             $displayName = trim($profileUser->name ?? '');
@@ -19,6 +20,7 @@
                     <a href="{{ route('gallery') }}">Gallery</a>
                     <a href="{{ route('profile.edit') }}">Edit profile</a>
 
+                    {{-- Show the admin link only to users who have admin access. --}}
                     @can('access-admin')
                         <a href="{{ route('admin.dashboard') }}">Admin dashboard</a>
                     @endcan
@@ -32,6 +34,7 @@
 
             <div class="dashboard-header__identity">
                 <div class="dashboard-header__avatar" aria-hidden="true">
+                    {{-- Use the first letter of the display name when there is no profile photo. --}}
                     @if ($profileUser->profile_photo_path)
                         <img src="{{ asset('storage/' . $profileUser->profile_photo_path) }}"
                              alt="" width="96" height="96">
@@ -47,6 +50,7 @@
         <section aria-labelledby="publish-heading">
             <h2 id="publish-heading">Publish an image</h2>
 
+            {{-- JavaScript reads the upload token from this form when it sends the image. --}}
             <form id="publish-image"
                   method="POST"
                   action="{{ route('image-posts.store') }}"
@@ -93,6 +97,7 @@
                 <p role="status">{{ session('image_status') }}</p>
             @endif
 
+            {{-- Show errors from editing an image in the My Images section. --}}
             @foreach ($errors->getBag('imagePostEdit')->all() as $message)
                 <p role="alert">{{ $message }}</p>
             @endforeach
@@ -116,6 +121,7 @@
                             <form method="POST"
                                   action="{{ route('image-posts.update', $post) }}">
                                 @csrf
+                                {{-- Tell Laravel to handle this form submission as an update. --}}
                                 @method('PATCH')
 
                                 <p>
@@ -150,6 +156,7 @@
                             </form>
                         </details>
 
+                        {{-- Mark this form so JavaScript can delete the post without reloading the page. --}}
                         <form method="POST"
                               action="{{ route('image-posts.destroy', $post) }}"
                               data-async-delete>

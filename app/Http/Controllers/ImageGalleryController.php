@@ -16,6 +16,7 @@ class ImageGalleryController extends Controller
 
     public function mine(Request $request): JsonResponse
     {
+        // Use the signed-in user's ID to show only their own posts.
         $posts = ImagePost::query()
             ->where('user_id', $request->user()->id);
 
@@ -32,10 +33,12 @@ class ImageGalleryController extends Controller
 
     private function galleryResponse(Builder $posts): JsonResponse
     {
+        // Apply the same ordering and limit to every gallery view.
         $images = $posts->latest('id')
             ->limit(24)
             ->get()
             ->map(function (ImagePost $post): array {
+                // Return only the fields the gallery needs, including a URL the browser can load.
                 return [
                     'id' => $post->id,
                     'title' => $post->title,

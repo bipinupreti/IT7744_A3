@@ -11,6 +11,8 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    // Allow these fields when creating or updating a user with an array.
+    // The user's role must be assigned separately.
     protected $fillable = [
         'name',
         'username',
@@ -18,6 +20,7 @@ class User extends Authenticatable
         'password',
     ];
 
+    // Keep the password hash and remember token out of array and JSON output.
     protected $hidden = [
         'password',
         'remember_token',
@@ -27,6 +30,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+
+            // Hash plain-text passwords when they are assigned to the model.
             'password' => 'hashed',
         ];
     }

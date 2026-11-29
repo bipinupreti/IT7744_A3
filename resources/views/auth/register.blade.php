@@ -12,8 +12,10 @@
         @endif
 
         <form method="POST" action="{{ route('register.store') }}">
+            {{-- Add the CSRF token Laravel checks when the form is submitted. --}}
             @csrf
 
+            {{-- Keep the name, username, and email filled in if the user needs to fix an error. --}}
             <p>
                 <label for="name">Name</label>
                 <input id="name" name="name" value="{{ old('name') }}"
@@ -43,6 +45,7 @@
                 @enderror
             </p>
 
+            {{-- Leave both password fields blank after a failed submission. --}}
             <p>
                 <label for="password">Password</label>
                 <input id="password" name="password" type="password"

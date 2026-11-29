@@ -15,12 +15,14 @@ class ImagePublishingTest extends TestCase
 
     public function test_retrying_an_upload_creates_only_one_post_and_one_file(): void
     {
+        // Use a test disk so the uploads do not touch the app's real files.
         Storage::fake('public');
 
         $user = User::factory()->create();
         $uploadToken = Str::random(64);
         $requestId = (string) Str::uuid();
 
+        // Sign in as the test user and add the upload token the controller checks.
         $this->actingAs($user)->withSession([
             'image_upload_token' => $uploadToken,
         ]);
@@ -46,11 +48,13 @@ class ImagePublishingTest extends TestCase
         $postId = $firstResponse->json('id');
         $this->assertNotNull($postId);
 
+        // Send the same request ID again to simulate a retry of the first upload.
         $secondResponse = $this->post(route('image-posts.store'), [
             ...$fields,
             'image' => $this->makePng(),
         ], $headers);
 
+        // The retry should return the original post and leave only one record and file.
         $secondResponse->assertOk()->assertJsonPath('id', $postId);
 
         $this->assertDatabaseCount('image_posts', 1);
@@ -65,6 +69,7 @@ class ImagePublishingTest extends TestCase
 
     private function makePng(): UploadedFile
     {
+        // Use a tiny PNG so the test can submit an image without reading a file from disk.
         $png = base64_decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ZkAAAAASUVORK5CYII='
         );

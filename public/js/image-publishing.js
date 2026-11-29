@@ -9,6 +9,7 @@ function clearUploadRequestId() {
     uploadRequestId = undefined;
 }
 
+// Editing any field makes the next submission a new upload.
 form.addEventListener('input', clearUploadRequestId);
 form.addEventListener('change', clearUploadRequestId);
 
@@ -28,6 +29,7 @@ function createDeleteForm(url) {
     deleteForm.action = url;
     deleteForm.dataset.asyncDelete = '';
 
+    // Include the page's CSRF token and tell Laravel to handle the POST as a DELETE.
     const fields = {
         _token: form.elements.namedItem('_token').value,
         _method: 'DELETE',
@@ -52,6 +54,7 @@ function createDeleteForm(url) {
 function addImageToGallery(post) {
     const cardId = `image-post-${post.id}`;
 
+    // A retry can return an existing post, so show only one card per post ID.
     if (document.getElementById(cardId)) {
         return;
     }
@@ -63,6 +66,7 @@ function addImageToGallery(post) {
     const image = document.createElement('img');
     const description = document.createElement('p');
 
+    // Display the user's title and description as text so the browser cannot read them as HTML.
     title.textContent = post.title;
     description.textContent = post.description;
     image.src = post.image_url;
@@ -89,6 +93,7 @@ form.addEventListener('submit', (event) => {
     const description = data.get('description').trim();
     const image = data.get('image');
 
+    // Check the form before uploading so users get immediate feedback.
     if (!title || title.length > 120 || !description || description.length > 1000) {
         statusMessage.textContent = 'Enter a title and description within the character limits.';
         return;
@@ -109,7 +114,7 @@ form.addEventListener('submit', (event) => {
     data.set('title', title);
     data.set('description', description);
 
-    // Reuse the request ID when retrying the same form values.
+    // Reuse the ID on an unchanged retry so the server can find a post it already saved.
     uploadRequestId ??= window.crypto.randomUUID();
     const submittedRequestId = uploadRequestId;
     data.set('upload_request_id', submittedRequestId);
@@ -166,6 +171,7 @@ form.addEventListener('submit', (event) => {
     request.send(data);
 });
 
+// One gallery listener handles delete forms already on the page and forms added after an upload.
 gallery.addEventListener('submit', async (event) => {
     const deleteForm = event.target;
 
@@ -205,6 +211,7 @@ gallery.addEventListener('submit', async (event) => {
             throw new Error('Delete failed.');
         }
 
+        // Remove the card only after the server confirms the deletion.
         const { message } = await response.json();
         deleteForm.closest('article').remove();
         deleteStatus.textContent = message;

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
+// Visitors can open the gallery and browse the latest images without signing in.
 Route::view('/', 'gallery')->name('gallery');
 
 Route::get('/api/image-posts/latest', [ImageGalleryController::class, 'latest'])
@@ -27,19 +28,24 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])
         ->name('login');
 
+    // Limit how often the login form can be submitted.
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');
 });
 
+// Require sign-in before users can manage their profile or images.
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function (Request $request) {
+        // Create the upload token once and reuse it when the dashboard is reloaded.
         if (! $request->session()->has('image_upload_token')) {
             $request->session()->put('image_upload_token', Str::random(64));
         }
 
         return view('dashboard', [
             'uploadToken' => $request->session()->get('image_upload_token'),
+
+            // Show only the signed-in user's posts in My Images.
             'posts' => ImagePost::query()
                 ->where('user_id', $request->user()->id)
                 ->latest('id')
@@ -72,12 +78,14 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 });
 
+// Require both sign-in and admin permission for every route in this group.
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'can:access-admin'])
     ->group(function (): void {
         Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
 
+        // Admins manage users and posts through the list and form pages.
         Route::resource('users', AdminUserController::class)->except(['show']);
         Route::resource('posts', AdminPostController::class)->except(['show']);
     });

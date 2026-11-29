@@ -23,6 +23,7 @@ class AdminUserController extends Controller
 
     public function create(): View
     {
+        // Pass an empty user so the create and edit pages can share one form.
         return view('admin.users.form', ['user' => new User()]);
     }
 
@@ -37,6 +38,8 @@ class AdminUserController extends Controller
         $user->name = $validated['name'];
         $user->username = $validated['username'];
         $user->email = $validated['email'];
+
+        // Store a password hash and give new accounts regular user permissions.
         $user->password = Hash::make($validated['password']);
         $user->role = 'user';
         $user->save();
@@ -58,6 +61,7 @@ class AdminUserController extends Controller
         $user->username = $validated['username'];
         $user->email = $validated['email'];
 
+        // The previous verification applies only to the old email address.
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
@@ -70,12 +74,13 @@ class AdminUserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        // Protect administrator accounts from deletion through this action.
         abort_unless($user->role === 'user', 403);
 
         try {
             $user->delete();
         } catch (QueryException $exception) {
-            // MySQL rejects deletion when an image post still references the user.
+            // MySQL error 1451 means another record still references this account.
             if ((int) ($exception->errorInfo[1] ?? 0) !== 1451) {
                 throw $exception;
             }
@@ -93,6 +98,7 @@ class AdminUserController extends Controller
         $uniqueUsername = Rule::unique('users', 'username');
         $uniqueEmail = Rule::unique('users', 'email');
 
+        // Allow users to keep their current username and email when editing.
         if ($user !== null) {
             $uniqueUsername->ignore($user);
             $uniqueEmail->ignore($user);

@@ -9,6 +9,7 @@
 
     const { createApp, h, ref, computed, onMounted } = window.Vue;
 
+    // Map the saved filter names to CSS effects the browser can apply.
     const filters = new Map([
         ['none', 'none'],
         ['grayscale', 'grayscale(1)'],
@@ -29,6 +30,7 @@
             const status = ref('Loading images…');
             let currentRequest;
 
+            // Guests see Latest Images. Signed-in users get two additional views.
             const views = computed(() => signedIn.value ? [
                 latest,
                 { name: 'mine', label: 'My Images', url: root.dataset.mineUrl },
@@ -36,6 +38,7 @@
             ] : [latest]);
 
             async function loadGallery(view) {
+                // Cancel the previous request so a slow response cannot replace the selected view.
                 currentRequest?.abort();
                 const request = new AbortController();
                 currentRequest = request;
@@ -54,6 +57,7 @@
 
                     if (request.signal.aborted) return;
 
+                    // If the session has expired, return the gallery to its guest state.
                     if (response.status === 401) {
                         signedIn.value = false;
                         active.value = null;
@@ -74,6 +78,7 @@
                         ? `${images.value.length} ${images.value.length === 1 ? 'image' : 'images'} shown.`
                         : 'There are no images in this view yet.';
                 } catch (error) {
+                    // Changing views cancels a request normally, so show errors only for active requests.
                     if (!request.signal.aborted) {
                         console.error('Could not load gallery:', error);
                         status.value = 'Could not load images. Select a gallery view to retry.';

@@ -4,6 +4,7 @@ const { resolve } = require('node:path');
 const test = require('node:test');
 const { runInNewContext } = require('node:vm');
 
+// Load the same publishing script that runs on the dashboard.
 const publishingScript = readFileSync(
     resolve(__dirname, '../../public/js/image-publishing.js'),
     'utf8',
@@ -23,6 +24,7 @@ function startPublishing({ type = 'image/png', size = 1024 } = {}) {
         addEventListener: (name, handler) => formListeners.set(name, handler),
     };
 
+    // Add spaces around the text so the test can check that the script trims it.
     class TestFormData extends Map {
         constructor() {
             super([
@@ -34,6 +36,7 @@ function startPublishing({ type = 'image/png', size = 1024 } = {}) {
         }
     }
 
+    // Capture outgoing requests so the tests can inspect them without a running server.
     class TestRequest {
         headers = {};
         listeners = new Map();
@@ -56,6 +59,7 @@ function startPublishing({ type = 'image/png', size = 1024 } = {}) {
             requests.push(this);
         }
 
+        // Simulate a connection failure and the end of the request.
         fail() {
             this.listeners.get('error')();
             this.listeners.get('loadend')();
@@ -68,6 +72,7 @@ function startPublishing({ type = 'image/png', size = 1024 } = {}) {
         '#my-images': { before() {}, addEventListener() {} },
     };
 
+    // Give each test a fresh copy of the script with stand-ins for browser features.
     runInNewContext(publishingScript, {
         document: {
             querySelector: (selector) => elements[selector],
@@ -124,6 +129,7 @@ test('sends valid uploads with trimmed text and an authorisation header', () => 
     assert.equal(request.data.get('description'), 'Test description');
     assert.ok(request.data.get('upload_request_id'));
 
+    // Check that a second submission is blocked while the first upload is running.
     assert.equal(publishing.publishButton.disabled, true);
     publishing.submit();
     assert.equal(publishing.requests.length, 1);
@@ -137,6 +143,7 @@ test('reuses the request ID when an unchanged upload is retried', () => {
     firstRequest.fail();
     assert.equal(publishing.publishButton.disabled, false);
 
+    // Retry without editing the form so the server can recognise the same upload.
     publishing.submit();
 
     assert.equal(publishing.requests.length, 2);

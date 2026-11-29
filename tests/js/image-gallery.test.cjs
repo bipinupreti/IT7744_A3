@@ -4,6 +4,7 @@ const { resolve } = require('node:path');
 const test = require('node:test');
 const { runInNewContext } = require('node:vm');
 
+// Load the same gallery script that runs in the browser.
 const galleryScript = readFileSync(
     resolve(__dirname, '../../public/js/image-gallery.js'),
     'utf8',
@@ -14,6 +15,7 @@ async function startGallery({ signedIn = true, expired = false } = {}) {
     let onMount;
     let render;
 
+    // Supply the sign-in state and URLs that Blade normally puts on the page.
     const root = {
         dataset: {
             loggedIn: String(signedIn),
@@ -50,6 +52,7 @@ async function startGallery({ signedIn = true, expired = false } = {}) {
         },
     };
 
+    // Run the script with stand-ins for the page and network so it can be tested in Node.
     runInNewContext(galleryScript, {
         window: { Vue },
         document: {
@@ -63,6 +66,7 @@ async function startGallery({ signedIn = true, expired = false } = {}) {
         async fetch(url) {
             requests.push(url);
 
+            // Simulate an expired session when the user opens My Images.
             if (expired && url === root.dataset.mineUrl) {
                 return { status: 401 };
             }
@@ -76,6 +80,7 @@ async function startGallery({ signedIn = true, expired = false } = {}) {
         },
     });
 
+    // Wait for the first gallery request before checking the buttons or status.
     await onMount();
 
     return {
@@ -104,6 +109,7 @@ test('signed-in users can request all three gallery views', async () => {
         assert.ok(button, `Expected a ${label} button`);
         await button.props.onClick();
 
+        // Read the updated buttons to check that the clicked view is selected.
         const selected = gallery.buttons().find((item) => item.children === label);
         assert.equal(selected.props['aria-pressed'], 'true');
     }
@@ -123,6 +129,7 @@ test('an expired session hides the restricted gallery views', async () => {
     assert.ok(myImages);
     await myImages.props.onClick();
 
+    // After the 401 response, only the public view should be available.
     assert.equal(gallery.requests.at(-1), '/api/image-posts/mine');
     assert.deepEqual(
         Array.from(gallery.buttons(), (button) => button.children),

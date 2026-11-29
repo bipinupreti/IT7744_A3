@@ -1,66 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Image Gallery – IT7744 Assessment 3
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+- **Name:** Bipin Upreti
+- **Student ID:** 20240703
+**GitHub:** [IT7744_A3](https://github.com/bipinupreti/IT7744_A3)
 
-## About Laravel
+## About my project
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+I built this image gallery using Laravel, Blade, Vue and MySQL. Visitors can see the latest images without creating an account. After signing in, users can update their profile, browse their own images and other users’ images, and publish, edit or delete their own posts. The admin dashboard has separate pages for managing users and posts.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## How to run the project
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+I used XAMPP for the database and PowerShell in VS Code to run the project. You’ll need PHP 8.2 or later, Composer and MySQL or MariaDB. You’ll also need Node.js and npm to run the JavaScript and browser tests.
 
-## Learning Laravel
+1. Open a terminal in the project folder where `artisan` and `database.sql` are located.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+2. Install the PHP dependencies. If you don’t already have a `.env` file, copy `.env.example` and generate the application key.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+   ```powershell
+   composer install
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. Start MySQL in XAMPP. In phpMyAdmin, create a database called `it7744_a3` and import the included `database.sql` into it.
 
-## Laravel Sponsors
+4. Open `.env` and set the database details. Change `DB_USERNAME` and `DB_PASSWORD` if your MySQL setup uses different credentials.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```dotenv
+   APP_URL=http://127.0.0.1:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=it7744_a3
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-### Premium Partners
+5. Create the storage link if `public/storage` doesn’t already exist. Then start the application.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   ```powershell
+   php artisan storage:link
+   php artisan serve --host=127.0.0.1 --port=8000
+   ```
 
-## Contributing
+6. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and use the details in `03_Login_Credentials.txt`, which is in the main assessment folder. After signing in as the admin, click **Admin dashboard**.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## What to try
 
-## Code of Conduct
+- Open the gallery as a visitor to see **Latest Images**.
+- Sign in to switch between **Latest Images**, **My Images**, and **Other Users’ Images**.
+- From the dashboard, publish a JPG, PNG or WebP image up to 2 MB. Add a title, description and filter. Check that it appears under **My Images**, then try editing or deleting it.
+- From the admin dashboard, use **Manage Users** or **Manage Posts** to create, edit or delete a demo record.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## How I tested it
 
-## Security Vulnerabilities
+### JavaScript unit tests
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+node --test .\tests\js\image-gallery.test.cjs .\tests\js\image-publishing.test.cjs
+```
 
-## License
+My run had **7 passing tests**. These check the gallery views, expired sessions, upload validation and what happens when the same upload is retried.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Laravel tests
+
+```powershell
+php artisan test
+```
+
+My run had **3 passing tests**. One of these checks that retrying an upload saves only one post and one image file. The Laravel test setup needs the PHP `pdo_sqlite` extension. The running app uses `pdo_mysql`.
+
+### Browser tests
+
+Keep the Laravel server running and open a second PowerShell terminal in the project folder.
+
+```powershell
+npm ci
+npx playwright install chromium
+
+$env:E2E_USERNAME = Read-Host "Demo username"
+$securePassword = Read-Host "Demo password" -AsSecureString
+$env:E2E_PASSWORD = [System.Net.NetworkCredential]::new('', $securePassword).Password
+
+try {
+    npx playwright test tests/browser/image-publishing.spec.cjs --headed
+} finally {
+    Remove-Item Env:E2E_USERNAME, Env:E2E_PASSWORD
+    Remove-Variable securePassword
+}
+```
+
+My run had **2 passing tests**. One checks the welcome message and registration link. The other signs in with a username, publishes an image, and deletes it without reloading the dashboard.
+
+## Other submission files
+
+I included my supporting document, demo login details and short demonstration video in the main assessment folder. The supporting document explains my decisions and includes screenshots and test results.

@@ -23,6 +23,7 @@ class AdminPostController extends Controller
 
     public function create(): View
     {
+        // Pass an empty post so the create and edit pages can share one form.
         return view('admin.posts.form', ['post' => new ImagePost()]);
     }
 
@@ -46,6 +47,7 @@ class AdminPostController extends Controller
         try {
             $post->save();
         } catch (Throwable $exception) {
+            // Clean up the uploaded file if the database cannot save the post.
             $this->removeImageFile($path);
             throw $exception;
         }
@@ -75,6 +77,8 @@ class AdminPostController extends Controller
     public function destroy(ImagePost $post): RedirectResponse
     {
         $path = $post->image_path;
+
+        // Delete the post first so a failed database delete leaves its image available.
         $post->delete();
 
         $message = $this->removeImageFile($path)
@@ -86,6 +90,7 @@ class AdminPostController extends Controller
 
     private function postRules(): array
     {
+        // Use the same rules for post details when creating or editing a post.
         return [
             'title' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:1000'],
@@ -95,6 +100,7 @@ class AdminPostController extends Controller
 
     private function removeImageFile(string $path): bool
     {
+        // Report cleanup failures and let the caller decide how to respond.
         try {
             if (Storage::disk('public')->delete($path)) {
                 return true;

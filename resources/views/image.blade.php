@@ -12,6 +12,7 @@
 
         <p><a href="{{ route('profile.edit') }}">Edit profile</a></p>
 
+        {{-- Show the admin dashboard link only to users with admin access. --}}
         @can('access-admin')
             <p><a href="{{ route('admin.dashboard') }}">Admin dashboard</a></p>
         @endcan
@@ -24,6 +25,7 @@
         <section>
             <h2>Publish an image</h2>
 
+            {{-- JavaScript reads the upload token from this form when it sends the image. --}}
             <form id="publish-image"
                   method="POST"
                   action="{{ route('image-posts.store') }}"
@@ -60,6 +62,7 @@
                 <button type="submit">Publish</button>
             </form>
 
+            {{-- JavaScript updates this message while the upload is running and when it finishes. --}}
             <p id="publish-status" role="status"></p>
         </section>
 
@@ -70,6 +73,7 @@
                 <p role="status">{{ session('image_status') }}</p>
             @endif
 
+            {{-- Show validation errors from the image edit form here. --}}
             @foreach ($errors->getBag('imagePostEdit')->all() as $message)
                 <p role="alert">{{ $message }}</p>
             @endforeach
@@ -93,6 +97,7 @@
                             <form method="POST"
                                   action="{{ route('image-posts.update', $post) }}">
                                 @csrf
+                                {{-- Tell Laravel to treat this form submission as a PATCH request. --}}
                                 @method('PATCH')
 
                                 <p>
@@ -127,6 +132,7 @@
                             </form>
                         </details>
 
+                        {{-- Ask for confirmation before sending the delete request. --}}
                         <form method="POST"
                               action="{{ route('image-posts.destroy', $post) }}"
                               onsubmit="return window.confirm('Delete this image post?')">

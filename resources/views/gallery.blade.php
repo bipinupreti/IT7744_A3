@@ -6,6 +6,7 @@
 @section('content')
     <header>
         <nav aria-label="Main navigation">
+            {{-- Show account links that match the visitor’s sign-in state. --}}
             @auth
                 <a href="{{ route('dashboard') }}">Dashboard</a>
             @else
@@ -15,6 +16,7 @@
         </nav>
     </header>
 
+    {{-- Pass the sign-in state and gallery URLs from Laravel to JavaScript. --}}
     <main id="image-gallery"
           data-logged-in="{{ auth()->check() ? 'true' : 'false' }}"
           data-latest-url="{{ route('image-posts.latest') }}"
@@ -23,6 +25,7 @@
         <h1>Image Gallery</h1>
 
         <nav aria-label="Gallery views">
+            {{-- Let screen readers know which gallery view is selected. --}}
             <button v-for="view in views"
                     :key="view.name"
                     type="button"
@@ -36,6 +39,7 @@
             <p id="gallery-status" role="status" v-text="statusMessage"></p>
 
             <div id="gallery-results">
+                {{-- Display post titles and descriptions as plain text. --}}
                 <article v-for="post in images" :key="post.id">
                     <h3 v-text="post.title"></h3>
                     <img :src="post.image_url"
@@ -51,6 +55,7 @@
 @endsection
 
 @push('scripts')
+    {{-- Load Vue first because the gallery script uses it to build the page. --}}
     <script src="{{ asset('js/vue.global.prod.js') }}" defer></script>
     <script src="{{ asset('js/image-gallery.js') }}" defer></script>
 @endpush
